@@ -1,0 +1,103 @@
+import {
+  Box,
+  Image,
+  Text,
+  Wrap,
+  WrapItem,
+  AspectRatio,
+} from "@chakra-ui/react";
+import { LabelContent } from "./LabelContent";
+import { isVeganCheck } from "../utils/isVeganCheck";
+
+export const SmallRecipeCard = ({ recipe, onClick }) => {
+  if (!recipe) return null;
+
+  const {
+    label = "No title",
+    image = "",
+    mealType = [],
+    dishType = [],
+    dietLabels = [],
+    cautions = [],
+    healthLabels = [],
+    ingredients = [],
+    nutrition = [],
+  } = recipe;
+
+  const veganLabels = isVeganCheck(healthLabels, ["Vegan", "Vegetarian"]);
+
+  return (
+    <Box
+      bg={{ base: "blue.100", _dark: "teal.300" }}
+      rounded="2xl"
+      shadow="md"
+      overflow="hidden"
+      p={3}
+      cursor="pointer"
+      _hover={{ shadow: "lg", transform: "scale(1.02)" }}
+      transition="all 0.2s"
+      onClick={() => onClick(recipe)}
+      display="flex"
+      flexDirection="column"
+      h="100%"
+      minH="400px"
+    >
+      {image && (
+        <AspectRatio ratio={4 / 3} w="100%" mb={3}>
+          <Image src={image} alt={label} objectFit="cover" borderRadius="md" />
+        </AspectRatio>
+      )}
+
+      <Text fontWeight="bold" mt={1} fontSize={["md", "lg"]}>
+        {label}
+      </Text>
+
+      <Text fontSize="sm" color="gray.600" mb={2}>
+        {mealType.join(", ") || "N/A"} | {dishType.join(", ") || "N/A"}
+      </Text>
+
+      {dietLabels.length > 0 && (
+        <LabelContent title="Diet" items={dietLabels} color="green" mt={2} />
+      )}
+
+      {veganLabels.length > 0 && (
+        <Wrap justify="center" spacing={2} mt={2}>
+          {veganLabels.map((veganlabel) => (
+            <WrapItem key={veganlabel}>
+              <Box
+                as="span"
+                px="2"
+                py="1"
+                rounded="full"
+                bg="green.100"
+                color="green.800"
+                fontSize="sm"
+                fontWeight="semibold"
+              >
+                {veganlabel}
+              </Box>
+            </WrapItem>
+          ))}
+        </Wrap>
+      )}
+
+      {ingredients.length > 0 && (
+        <Box mt={3}>
+          <LabelContent title="Ingredients" items={ingredients} color="blue" />
+        </Box>
+      )}
+
+      {nutrition.length > 0 && (
+        <Box mt={3}>
+          <LabelContent title="Nutrition" items={nutrition} color="orange" />
+        </Box>
+      )}
+
+      {cautions.length > 0 && (
+        <Box mt="auto">
+          <LabelContent title="Cautions" items={cautions} color="red" />
+        </Box>
+      )}
+    </Box>
+  );
+};
